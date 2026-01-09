@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   api:
@@ -9,45 +9,18 @@ services:
       - SERVICE_NAME=school-management-api
       - ENV=production
       - USER_PORT=5111
-      - MONGO_URI=mongodb://mongo:27017/school_management
-      - REDIS_URI=redis://redis:6379
-      - CORTEX_REDIS=redis://redis:6379
+      - MONGO_URI=mongodb+srv://remah:sT9dAdNA3PNK3PhV@remah.bgwgczy.mongodb.net/soar
+      - REDIS_URI=redis://default:WCSW7s5pmd4yB4QNm0Adnhmj3brc5gYX@redis-12479.crce220.us-east-1-4.ec2.cloud.redislabs.com:12479
+      - CORTEX_REDIS=redis://default:WCSW7s5pmd4yB4QNm0Adnhmj3brc5gYX@redis-12479.crce220.us-east-1-4.ec2.cloud.redislabs.com:12479
       - CORTEX_PREFIX=school
-      - CACHE_REDIS=redis://redis:6379
+      - CACHE_REDIS=redis://default:WCSW7s5pmd4yB4QNm0Adnhmj3brc5gYX@redis-12479.crce220.us-east-1-4.ec2.cloud.redislabs.com:12479
       - CACHE_PREFIX=school:cache
-      - LONG_TOKEN_SECRET=${LONG_TOKEN_SECRET:-change-this-in-production-long-token}
-      - SHORT_TOKEN_SECRET=${SHORT_TOKEN_SECRET:-change-this-in-production-short}
-      - NACL_SECRET=${NACL_SECRET:-change-this-nacl-secret-in-production}
-    depends_on:
-      - mongo
-      - redis
+      - LONG_TOKEN_SECRET=0qqqdC937XPG8P9Ce3ClZOUcpBW0TUAaoG3PMxi49etI2fpsdfRWIfIMwRxMpzy2
+      - SHORT_TOKEN_SECRET=0qqqdC937XPG8P9Ce3ClZOUcpBW0TUAaoG3PMxi49etI2fpsdfRWIfIMwRxMpzy2
+      - NACL_SECRET=0qqqdC937XPG8P9Ce3ClZOUcpBW0TUAaoG3PMxi49etI2fpsdfRWIfIMwRxMpzy2
     restart: unless-stopped
     networks:
       - school-network
-
-  mongo:
-    image: mongo:7
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongo-data:/data/db
-    restart: unless-stopped
-    networks:
-      - school-network
-
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis-data:/data
-    restart: unless-stopped
-    networks:
-      - school-network
-
-volumes:
-  mongo-data:
-  redis-data:
 
 networks:
   school-network:
