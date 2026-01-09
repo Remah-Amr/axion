@@ -1,4 +1,5 @@
 const MiddlewaresLoader     = require('./MiddlewaresLoader');
+const MongoLoader           = require('./MongoLoader');
 const ApiHandler            = require("../managers/api/Api.manager");
 const LiveDB                = require('../managers/live_db/LiveDb.manager');
 const UserServer            = require('../managers/http/UserServer.manager');
@@ -13,7 +14,13 @@ const TokenManager          = require('../managers/token/Token.manager');
 const SharkFin              = require('../managers/shark_fin/SharkFin.manager');
 const TimeMachine           = require('../managers/time_machine/TimeMachine.manager');
 
-/** 
+// Entity Managers
+const UserManager           = require('../managers/entities/user/User.manager');
+const SchoolManager         = require('../managers/entities/school/School.manager');
+const ClassroomManager      = require('../managers/entities/classroom/Classroom.manager');
+const StudentManager        = require('../managers/entities/student/Student.manager');
+
+/**
  * load sharable modules
  * @return modules tree with instance of each module
 */
@@ -24,21 +31,21 @@ module.exports = class ManagersLoader {
         this.config     = config;
         this.cache      = cache;
         this.cortex     = cortex;
-        
+
         this._preload();
         this.injectable = {
             utils,
-            cache, 
+            cache,
             config,
             cortex,
             oyster,
             aeon,
-            managers: this.managers, 
+            managers: this.managers,
             validators: this.validators,
-            // mongomodels: this.mongomodels,
+            mongomodels: this.mongomodels,
             resourceNodes: this.resourceNodes,
         };
-        
+
     }
 
     _preload(){
@@ -47,11 +54,11 @@ module.exports = class ManagersLoader {
             customValidators: require('../managers/_common/schema.validators'),
         });
         const resourceMeshLoader  = new ResourceMeshLoader({})
-        // const mongoLoader      = new MongoLoader({ schemaExtension: "mongoModel.js" });
+        const mongoLoader         = new MongoLoader({ schemaExtension: "mongoModel.js" });
 
         this.validators           = validatorsLoader.load();
         this.resourceNodes        = resourceMeshLoader.load();
-        // this.mongomodels          = mongoLoader.load();
+        this.mongomodels          = mongoLoader.load();
 
     }
 
@@ -66,15 +73,20 @@ module.exports = class ManagersLoader {
         this.managers.shark               = new SharkFin({ ...this.injectable, layers, actions });
         this.managers.timeMachine         = new TimeMachine(this.injectable);
         this.managers.token               = new TokenManager(this.injectable);
+
+        // Entity Managers
+        this.managers.user                = new UserManager(this.injectable);
+        this.managers.school              = new SchoolManager(this.injectable);
+        this.managers.classroom           = new ClassroomManager(this.injectable);
+        this.managers.student             = new StudentManager(this.injectable);
         /*************************************************************************************************/
         this.managers.mwsExec             = new VirtualStack({ ...{ preStack: [/* '__token', */'__device',] }, ...this.injectable });
         this.managers.userApi             = new ApiHandler({...this.injectable,...{prop:'httpExposed'}});
         this.managers.userServer          = new UserServer({ config: this.config, managers: this.managers });
 
-       
+
         return this.managers;
 
     }
 
 }
-

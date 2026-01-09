@@ -6,7 +6,11 @@ module.exports = ({ meta, config, managers }) =>{
         }
         let decoded = null
         try {
-            decoded = managers.token.verifyShortToken({token: req.headers.token});
+            // Try long token first, then short token
+            decoded = managers.token.verifyLongToken({token: req.headers.token});
+            if(!decoded){
+                decoded = managers.token.verifyShortToken({token: req.headers.token});
+            }
             if(!decoded){
                 console.log('failed to decode-1')
                 return managers.responseDispatcher.dispatch(res, {ok: false, code:401, errors: 'unauthorized'});
@@ -15,7 +19,7 @@ module.exports = ({ meta, config, managers }) =>{
             console.log('failed to decode-2')
             return managers.responseDispatcher.dispatch(res, {ok: false, code:401, errors: 'unauthorized'});
         }
-    
+
         next(decoded);
     }
 }
